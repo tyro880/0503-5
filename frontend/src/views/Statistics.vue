@@ -446,9 +446,6 @@ const drawBarChart = () => {
     ctx.font = '14px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(`${d.rating}星`, x + barWidth / 2, height - padding.bottom + 20);
-    
-    ctx.font = '16px sans-serif';
-    ctx.fillText('★'.repeat(d.rating), x + barWidth / 2, height - padding.bottom + 38);
   });
   
   ctx.fillStyle = '#333';

@@ -1,5 +1,11 @@
 <template>
   <div class="app">
+    <transition name="fade">
+      <div v-if="showToast" class="toast" :class="toastType">
+        {{ toastMessage }}
+      </div>
+    </transition>
+    
     <header class="header">
       <h1>📚 书影音记录本</h1>
       <div class="header-actions">
@@ -275,6 +281,23 @@ const showFullFeeling = ref({});
 const isEdit = ref(false);
 const editingId = ref(null);
 
+const showToast = ref(false);
+const toastMessage = ref('');
+const toastType = ref('success');
+let toastTimer = null;
+
+const showToastMessage = (message, type = 'success') => {
+  if (toastTimer) {
+    clearTimeout(toastTimer);
+  }
+  toastMessage.value = message;
+  toastType.value = type;
+  showToast.value = true;
+  toastTimer = setTimeout(() => {
+    showToast.value = false;
+  }, 2000);
+};
+
 const defaultFormRecord = {
   type: '',
   name: '',
@@ -333,19 +356,35 @@ const resetForm = () => {
 };
 
 const addRecord = async () => {
+  if (!formRecord.value.type) {
+    showToastMessage('请选择类型', 'error');
+    return;
+  }
+  if (!formRecord.value.name) {
+    showToastMessage('请输入名称', 'error');
+    return;
+  }
   if (!formRecord.value.rating) {
-    alert('请选择评分');
+    showToastMessage('请选择评分', 'error');
+    return;
+  }
+  if (!formRecord.value.status) {
+    showToastMessage('请选择状态', 'error');
     return;
   }
   
+  console.log('发送添加请求:', formRecord.value);
+  
   try {
-    await axios.post(`${API_BASE}/records`, formRecord.value);
+    const response = await axios.post(`${API_BASE}/records`, formRecord.value);
+    console.log('添加成功:', response.data);
     resetForm();
-    fetchRecords();
-    fetchStats();
+    await fetchRecords();
+    await fetchStats();
+    showToastMessage('已添加');
   } catch (error) {
     console.error('添加记录失败:', error);
-    alert('添加失败，请重试');
+    showToastMessage('添加失败，请重试', 'error');
   }
 };
 
@@ -372,19 +411,32 @@ const cancelEdit = () => {
 };
 
 const updateRecord = async () => {
+  if (!formRecord.value.type) {
+    showToastMessage('请选择类型', 'error');
+    return;
+  }
+  if (!formRecord.value.name) {
+    showToastMessage('请输入名称', 'error');
+    return;
+  }
   if (!formRecord.value.rating) {
-    alert('请选择评分');
+    showToastMessage('请选择评分', 'error');
+    return;
+  }
+  if (!formRecord.value.status) {
+    showToastMessage('请选择状态', 'error');
     return;
   }
   
   try {
     await axios.put(`${API_BASE}/records/${editingId.value}`, formRecord.value);
     resetForm();
-    fetchRecords();
-    fetchStats();
+    await fetchRecords();
+    await fetchStats();
+    showToastMessage('已更新');
   } catch (error) {
     console.error('更新记录失败:', error);
-    alert('更新失败，请重试');
+    showToastMessage('更新失败，请重试', 'error');
   }
 };
 
@@ -503,6 +555,45 @@ onMounted(async () => {
 <style>
 .app {
   min-height: 100vh;
+  position: relative;
+}
+
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 9999;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.toast.success {
+  background: #4caf50;
+  color: white;
+}
+
+.toast.error {
+  background: #f44336;
+  color: white;
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.fade-enter-from {
+  opacity: 0;
+  transform: translateX(-50%) translateY(-20px);
+}
+
+.fade-leave-to {
+  opacity: 0;
+  transform: translateX(-50%) translateY(-20px);
 }
 
 .header {
