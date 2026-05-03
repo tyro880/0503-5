@@ -28,11 +28,11 @@
     <main class="main">
       <div class="add-section">
         <h2>{{ isEdit ? '编辑记录' : '添加新记录' }}</h2>
-        <form @submit.prevent="isEdit ? updateRecord : addRecord" class="add-form">
+        <div class="add-form">
           <div class="form-row">
             <div class="form-group">
               <label>类型</label>
-              <select v-model="formRecord.type" required :disabled="isEdit">
+              <select v-model="formRecord.type" :disabled="isEdit">
                 <option value="">请选择</option>
                 <option value="书">📖 书</option>
                 <option value="影">🎬 影</option>
@@ -42,7 +42,7 @@
             
             <div class="form-group">
               <label>名称</label>
-              <input type="text" v-model="formRecord.name" placeholder="输入名称" required />
+              <input type="text" v-model="formRecord.name" placeholder="输入名称" />
             </div>
             
             <div class="form-group">
@@ -60,7 +60,7 @@
             
             <div class="form-group">
               <label>状态</label>
-              <select v-model="formRecord.status" required>
+              <select v-model="formRecord.status">
                 <option value="">请选择</option>
                 <option value="想看">想看</option>
                 <option value="进行中">进行中</option>
@@ -138,14 +138,14 @@
           </div>
           
           <div class="form-actions">
-            <button type="submit" class="add-btn">
+            <button type="button" class="add-btn" @click="handleSubmit">
               {{ isEdit ? '更新记录' : '添加记录' }}
             </button>
             <button v-if="isEdit" type="button" class="cancel-btn" @click="cancelEdit">
               取消编辑
             </button>
           </div>
-        </form>
+        </div>
       </div>
 
       <div class="filter-section">
@@ -355,7 +355,17 @@ const resetForm = () => {
   editingId.value = null;
 };
 
+const handleSubmit = () => {
+  console.log('handleSubmit 被调用, isEdit:', isEdit.value);
+  if (isEdit.value) {
+    updateRecord();
+  } else {
+    addRecord();
+  }
+};
+
 const addRecord = async () => {
+  console.log('addRecord 函数被调用, formRecord:', formRecord.value);
   if (!formRecord.value.type) {
     showToastMessage('请选择类型', 'error');
     return;
